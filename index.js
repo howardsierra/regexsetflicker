@@ -2,8 +2,8 @@
  * Regex Set Flicker — a SillyTavern extension.
  *
  * Group global regex scripts into named "sets", then switch a whole set on or
- * off in one click. A set can be linked to a UI theme so its regexes switch on
- * automatically when you change to that theme.
+ * off in one click. A set can be linked to one or more UI themes so its regexes
+ * switch on automatically when you change to any of those themes.
  */
 
 const MODULE = 'regexSetFlicker';
@@ -34,7 +34,7 @@ const DEFAULTS = Object.freeze({
  * @property {string} id
  * @property {string} name
  * @property {ScriptRef[]} scripts
- * @property {string} theme Linked UI theme name, or '' for none
+ * @property {string[]} themes Linked UI theme names (a theme links to at most one set)
  */
 
 // ---------------------------------------------------------------------------
@@ -55,7 +55,11 @@ function settings() {
     if (!Array.isArray(s.sets)) s.sets = [];
     for (const set of s.sets) {
         if (!Array.isArray(set.scripts)) set.scripts = [];
-        if (typeof set.theme !== 'string') set.theme = '';
+        // Migrate the old single-theme field.
+        if (!Array.isArray(set.themes)) {
+            set.themes = typeof set.theme === 'string' && set.theme ? [set.theme] : [];
+        }
+        delete set.theme;
     }
     return s;
 }
@@ -252,7 +256,7 @@ async function checkThemeChange() {
     const s = settings();
     if (!s.autoSwitch) return;
 
-    const linked = s.sets.find(set => set.theme && set.theme === theme);
+    const linked = s.sets.find(set => set.themes.includes(theme));
     if (linked) {
         await applySet(linked);
         if (s.notify) toastr.info(`Switched to regex set "${linked.name}"`, 'Regex Set Flicker', { timeOut: 2000 });
@@ -294,7 +298,7 @@ async function createSet() {
     if (!name) return;
     const s = settings();
     /** @type {RegexSet} */
-    const set = { id: newId(), name: uniqueName(name), scripts: [], theme: '' };
+    const set = { id: newId(), name: uniqueName(name), scripts: [], themes: [] };
     s.sets.push(set);
     s.selectedSetId = set.id;
     save();
@@ -311,7 +315,7 @@ async function renameSet(set) {
 
 function duplicateSet(set) {
     const s = settings();
-    const copy = { ...structuredClone(set), id: newId(), name: uniqueName(`${set.name} copy`), theme: '' };
+    const copy = { ...structuredClone(set), id: newId(), name: uniqueName(`${set.name} copy`), themes: [] };
     s.sets.push(copy);
     s.selectedSetId = copy.id;
     save();
@@ -334,6 +338,23 @@ function setMembership(set, script, member) {
     } else if (!member && has) {
         set.scripts = set.scripts.filter(ref => ref.id !== script.id);
     }
+}
+
+/**
+ * Links or unlinks a theme. A theme links to one set only, so linking it here
+ * takes it away from any other set.
+ */
+function setThemeLink(set, theme, linked) {
+    if (linked) {
+        for (const other of settings().sets) {
+            if (other !== set) other.themes = other.themes.filter(t => t !== theme);
+        }
+        if (!set.themes.includes(theme)) set.themes.push(theme);
+    } else {
+        set.themes = set.themes.filter(t => t !== theme);
+    }
+    save();
+    renderAll();
 }
 
 /** Makes the set's members exactly the scripts that are on right now. */
@@ -375,10 +396,8 @@ function settingsHtml() {
             </div>
 
             <div id="rsf_editor">
-                <label class="rsf_row" for="rsf_theme">
-                    <span>Linked theme</span>
-                    <select id="rsf_theme" class="text_pole flex1"></select>
-                </label>
+                <div class="rsf_section_title">Linked themes <small class="rsf_theme_summary"></small></div>
+                <div class="rsf_theme_list"></div>
 
                 <div class="flex-container rsf_actions">
                     <div id="rsf_apply" class="menu_button menu_button_icon" title="Turn this set on (and, in exclusive mode, turn the other sets off)">
@@ -459,10 +478,10 @@ function buildQuickbar(container) {
         const state = setState(set);
         const $btn = $('<div class="menu_button rsf_set_button">')
             .addClass(`rsf_state_${state}`)
-            .attr('title', `${set.name}: ${STATE_LABEL[state]}${set.theme ? ` — linked to theme "${set.theme}"` : ''}. Click to flick this set on.`)
+            .attr('title', `${set.name}: ${STATE_LABEL[state]}${set.themes.length ? ` — linked to ${set.themes.length > 1 ? 'themes' : 'theme'} ${set.themes.map(t => `"${t}"`).join(', ')}` : ''}. Click to flick this set on.`)
             .append($('<span class="rsf_dot">'))
             .append($('<span class="rsf_set_name">').text(set.name));
-        if (set.theme) $btn.append($('<i class="fa-solid fa-palette rsf_theme_icon">'));
+        if (set.themes.length) $btn.append($('<i class="fa-solid fa-palette rsf_theme_icon">'));
         $btn.on('click', async () => {
             await applySet(set);
         });
@@ -507,16 +526,33 @@ function renderEditor() {
     $('#rsf_no_sets').toggle(!set);
     if (!set) return;
 
-    // Theme dropdown
-    const $theme = $('#rsf_theme').empty().append($('<option>').val('').text('— None —'));
+    // Theme checklist
     const themes = availableThemes();
-    if (set.theme && !themes.includes(set.theme)) themes.push(set.theme);
-    for (const name of themes) {
-        const takenBy = s.sets.find(x => x !== set && x.theme === name);
-        const label = takenBy ? `${name} (used by ${takenBy.name})` : name;
-        $theme.append($('<option>').val(name).text(label));
+    for (const name of set.themes) {
+        if (!themes.includes(name)) themes.push(name);
     }
-    $theme.val(set.theme);
+    const $themeList = $root.find('.rsf_theme_list').empty();
+    const active = currentTheme();
+    for (const name of themes) {
+        const takenBy = s.sets.find(x => x !== set && x.themes.includes(name));
+        const linked = set.themes.includes(name);
+        const $check = $('<input type="checkbox">').prop('checked', linked);
+        const $label = $('<label class="rsf_theme_item">')
+            .toggleClass('rsf_member', linked)
+            .append($check)
+            .append($('<span class="rsf_script_name">').text(name).attr('title', name));
+        if (name === active) $label.append($('<small class="rsf_also">').text('current'));
+        if (takenBy) $label.append($('<small class="rsf_also">').text(`linked to ${takenBy.name}`));
+        if (!availableThemes().includes(name)) $label.append($('<small class="rsf_also">').text('theme not found'));
+        $check.on('change', function () {
+            setThemeLink(set, name, $(this).prop('checked'));
+        });
+        $themeList.append($label);
+    }
+    if (!themes.length) {
+        $themeList.append($('<small class="rsf_hint">').text('No themes found.'));
+    }
+    $root.find('.rsf_theme_summary').text(set.themes.length ? `(${set.themes.length})` : '(none)');
 
     // Missing references
     const { missing } = resolveSet(set);
@@ -599,20 +635,6 @@ function bindSettingsUi() {
     $('#rsf_duplicate').on('click', () => selected() && duplicateSet(selected()));
     $('#rsf_delete').on('click', () => selected() && deleteSet(selected()));
 
-    $('#rsf_theme').on('change', function () {
-        const set = selected();
-        if (!set) return;
-        const theme = String($(this).val() ?? '');
-        // A theme links to one set only.
-        if (theme) {
-            for (const other of s().sets) {
-                if (other !== set && other.theme === theme) other.theme = '';
-            }
-        }
-        set.theme = theme;
-        save();
-        renderAll();
-    });
 
     $('#rsf_apply').on('click', () => selected() && applySet(selected()));
     $('#rsf_all_on').on('click', () => selected() && setAllInSet(selected(), true));

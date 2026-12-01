@@ -1,6 +1,6 @@
 # Regex Set Flicker
 
-A SillyTavern extension that groups your **global regex scripts into sets** so you can switch a whole set on or off at once. You can also link each set to a **UI theme**, so the right regexes come on by themselves when you change themes.
+A SillyTavern extension that groups your **global regex scripts into sets** so you can switch a whole set on or off at once. You can also link each set to one or more **UI themes**, so the right regexes come on by themselves when you change themes.
 
 ## Install
 
@@ -17,13 +17,13 @@ The panel shows up under **Extensions** as **Regex Set Flicker**.
 1. Switch to the theme, and turn on the regexes it needs (the way you do now).
 2. In **Regex Set Flicker**, press **+** to make a set. Its name defaults to the current theme's name.
 3. Press **Use what's on now** to add every regex that's currently on. Untick any that aren't really part of this theme (for example general cleanup regexes you always keep on).
-4. Choose the theme under **Linked theme**.
+4. Under **Linked themes**, tick every theme that should use this set. A set can have as many themes as you like, for example light and dark versions of the same theme.
 
-Do this once per theme.
+Each theme can be linked to only one set. If you tick a theme that's already linked to another set, it moves to this one.
 
 ## Switching
 
-- **Change theme.** If a set is linked to the new theme, it switches on automatically.
+- **Change theme.** If the new theme is linked to a set, that set switches on automatically.
 - **Quick switch buttons.** One click per set, at the top of the panel and under the wand menu (**Regex Sets**). The dot shows the set's state: green means all on, half means partly on, empty means off.
 - **Slash command.** `/regexset Dark` switches the set named "Dark" on. `/regexset off` turns every set off. `/regexset` on its own lists your sets. This works in Quick Replies too.
 
