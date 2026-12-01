@@ -1,0 +1,155 @@
+.regex-set-flicker .rsf_section_title {
+    font-weight: bold;
+    margin: 6px 0 4px;
+    opacity: 0.85;
+}
+
+.regex-set-flicker .rsf_hint {
+    display: block;
+    opacity: 0.7;
+    margin: 4px 0;
+}
+
+.regex-set-flicker .rsf_row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 0;
+}
+
+.regex-set-flicker .rsf_row > span {
+    white-space: nowrap;
+}
+
+.regex-set-flicker .rsf_actions {
+    gap: 4px;
+    flex-wrap: wrap;
+    margin: 4px 0;
+}
+
+/* Quick switch buttons */
+.regex-set-flicker .rsf_quickbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.regex-set-flicker .rsf_set_button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 4px 10px;
+}
+
+.regex-set-flicker .rsf_dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    border: 1px solid var(--SmartThemeBodyColor);
+    opacity: 0.6;
+}
+
+.regex-set-flicker .rsf_state_on .rsf_dot {
+    background-color: #3fb950;
+    border-color: #3fb950;
+    opacity: 1;
+}
+
+.regex-set-flicker .rsf_state_partial .rsf_dot {
+    background: linear-gradient(90deg, #d29922 50%, transparent 50%);
+    border-color: #d29922;
+    opacity: 1;
+}
+
+.regex-set-flicker .rsf_state_on {
+    outline: 1px solid #3fb95088;
+}
+
+.regex-set-flicker .rsf_theme_icon {
+    font-size: 0.8em;
+    opacity: 0.6;
+}
+
+.regex-set-flicker .rsf_off_button {
+    opacity: 0.8;
+}
+
+/* Script list */
+.regex-set-flicker .rsf_script_list {
+    max-height: 320px;
+    overflow-y: auto;
+    margin: 6px 0;
+    border: 1px solid var(--SmartThemeBorderColor);
+    border-radius: 5px;
+    padding: 2px 4px;
+}
+
+.regex-set-flicker .rsf_script {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 2px;
+    border-bottom: 1px solid var(--SmartThemeBorderColor);
+}
+
+.regex-set-flicker .rsf_script:last-child {
+    border-bottom: none;
+}
+
+.regex-set-flicker .rsf_script_label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+    cursor: pointer;
+}
+
+.regex-set-flicker .rsf_script_name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.regex-set-flicker .rsf_script:not(.rsf_member) .rsf_script_name {
+    opacity: 0.65;
+}
+
+.regex-set-flicker .rsf_also {
+    opacity: 0.55;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.regex-set-flicker .rsf_live_toggle {
+    cursor: pointer;
+    font-size: 1.2em;
+    opacity: 0.5;
+}
+
+.regex-set-flicker .rsf_live_toggle.rsf_live_on {
+    opacity: 1;
+}
+
+.regex-set-flicker .rsf_missing:not(:empty) {
+    color: var(--warning, #d29922);
+    font-size: 0.9em;
+    margin: 4px 0;
+}
+
+.regex-set-flicker #rsf_only_members.rsf_active {
+    filter: brightness(1.4);
+    outline: 1px solid var(--SmartThemeQuoteColor);
+}
+
+.regex-set-flicker .menu_button.disabled {
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+.rsf_popup h3 {
+    margin-top: 0;
+}

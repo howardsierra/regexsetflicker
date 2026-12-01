@@ -1,0 +1,12 @@
+{
+    "display_name": "Regex Set Flicker",
+    "loading_order": 100,
+    "requires": [],
+    "optional": ["regex"],
+    "js": "index.js",
+    "css": "style.css",
+    "author": "howardsierra",
+    "version": "1.0.0",
+    "homePage": "https://github.com/howardsierra/regexsetflicker",
+    "auto_update": true
+}
